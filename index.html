@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Engagement - Attendance</title>
+    <style>
+        :root {
+            --primary-color: #4f46e5;
+            --primary-hover: #4338ca;
+            --background: #f3f4f6;
+            --card-bg: #ffffff;
+            --text-main: #1f2937;
+            --text-muted: #4b5563;
+            --border: #d1d5db;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--background);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            margin-bottom: 20px;
+        }
+
+        h1, h2 {
+            margin-top: 0;
+            color: var(--primary-color);
+            text-align: center;
+        }
+
+        h1 { font-size: 2rem; margin-bottom: 5px; }
+        .subtitle { text-align: center; color: var(--text-muted); margin-bottom: 25px; font-size: 0.95rem; }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 1rem;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        /* Captcha Styling */
+        .captcha-container {
+            background: #f9fafb;
+            padding: 12px;
+            border-radius: 6px;
+            border: 1px dashed var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .captcha-question {
+            font-weight: bold;
+            font-size: 1.1rem;
+            letter-spacing: 1px;
+            background: #e5e7eb;
+            padding: 4px 10px;
+            border-radius: 4px;
+            user-select: none;
+        }
+
+        button {
+            width: 100%;
+            background-color: var(--primary-color);
+            color: white;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            background-color: var(--primary-hover);
+        }
+
+        /* Table Styling for Review */
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            font-size: 0.9rem;
+        }
+
+        th, td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            background-color: #f9fafb;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .no-data {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 20px;
+            font-style: italic;
+        }
+
+        .clear-btn {
+            background-color: #ef4444;
+            margin-top: 15px;
+            padding: 8px;
+            font-size: 0.85rem;
+        }
+        .clear-btn:hover {
+            background-color: #dc2626;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Attendance Form Card -->
+        <div class="card">
+            <h1>Campus Engagement</h1>
+            <div class="subtitle">Student Attendance Log</div>
+            
+            <form id="attendanceForm">
+                <div class="form-group">
+                    <label for="studentNo">Student Number</label>
+                    <input type="text" id="studentNo" required placeholder="e.g., 2023-10042">
+                </div>
+
+                <div class="form-group">
+                    <label for="fullName">Full Name</label>
+                    <input type="text" id="fullName" required placeholder="John Doe">
+                </div>
+
+                <div class="form-group">
+                    <label for="section">Section</label>
+                    <input type="text" id="section" required placeholder="e.g., BSIT-3B">
+                </div>
+
+                <div class="form-group">
+                    <label for="dateTime">Date & Time</label>
+                    <input type="datetime-local" id="dateTime" required>
+                </div>
+
+                <!-- Robot Verification (Captcha) -->
+                <div class="form-group">
+                    <label>Human Verification</label>
+                    <div class="captcha-container">
+                        <span>Prove you are not a robot:</span>
+                        <span id="captchaQuestion" class="captcha-question">3 + 5</span>
+                    </div>
+                    <input type="number" id="captchaAnswer" required placeholder="Enter the correct answer">
+                </div>
+
+                <button type="submit">Submit Attendance</button>
+            </form>
+        </div>
+
+        <!-- Review Logs Card -->
+        <div class="card">
+            <h2>Review Attendance Logs</h2>
+            <div class="table-wrapper">
+                <table id="logsTable">
+                    <thead>
+                        <tr>
+                            <th>Student No.</th>
+                            <th>Name</th>
+                            <th>Section</th>
+                            <th>Date & Time</th>
+                        </tr>
+                    </thead>
+                    <tbody id="logsBody">
+                        <!-- Data will be inserted here dynamically -->
+                    </tbody>
+                </table>
+                <div id="noDataMessage" class="no-data">No attendance records found.</div>
+            </div>
+            <button id="clearLogsBtn" class="clear-btn" style="display: none;">Clear All Records</button>
+        </div>
+    </div>
+
+    <script>
+        // Global variables for Captcha
+        let num1, num2, correctCaptchaAnswer;
+
+        // Auto-fill current date and time on load
+        function setFormDefaults() {
+            const now = new Date();
+            // Format to match datetime-local input string requirements (YYYY-MM-DDTHH:MM)
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            
+            document.getElementById('dateTime').value = `${year}-${month}-${day}T${hours}:${minutes}`;
+        }
+
+        // Generate a simple math problem for the Robot/Human verification
+        function generateCaptcha() {
+            num1 = Math.floor(Math.random() * 10) + 1;
+            num2 = Math.floor(Math.random() * 10) + 1;
+            correctCaptchaAnswer = num1 + num2;
+            document.getElementById('captchaQuestion').textContent = `${num1} + ${num2}`;
+            document.getElementById('captchaAnswer').value = '';
+        }
+
+        // Fetch logs from LocalStorage and display them
+        function displayLogs() {
+            const logs = JSON.parse(localStorage.getItem('campus_engagement_logs')) || [];
+            const tbody = document.getElementById('logsBody');
+            const noDataMessage = document.getElementById('noDataMessage');
+            const clearBtn = document.getElementById('clearLogsBtn');
+            
+            tbody.innerHTML = '';
+
+            if (logs.length === 0) {
+                noDataMessage.style.display = 'block';
+                clearBtn.style.display = 'none';
+                return;
+            }
+
+            noDataMessage.style.display = 'none';
+            clearBtn.style.display = 'block';
+
+            // Show logs starting with the newest first
+            logs.reverse().forEach(log => {
+                const row = document.createElement('tr');
+                
+                // Format the displayed date smoothly
+                const formattedDate = new Date(log.dateTime).toLocaleString();
+
+                row.innerHTML = `
+                    <td><strong>${escapeHTML(log.studentNo)}</strong></td>
+                    <td>${escapeHTML(log.fullName)}</td>
+                    <td>${escapeHTML(log.section)}</td>
+                    <td>${formattedDate}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Helper function to prevent malicious XSS text script injections
+        function escapeHTML(str) {
+            return str.replace(/[&<>'"]/g, 
+                tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
+            );
+        }
+
+        // Handle Form Submission
+        document.getElementById('attendanceForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            // 1. Verify if Human
+            const userAnswer = parseInt(document.getElementById('captchaAnswer').value);
+            if (userAnswer !== correctCaptchaAnswer) {
+                alert("❌ Robot verification failed! Please try the math equation again.");
+                generateCaptcha();
+                return;
+            }
+
+            // 2. Gather data
+            const studentNo = document.getElementById('studentNo').value;
+            const fullName = document.getElementById('fullName').value;
+            const section = document.getElementById('section').value;
+            const dateTime = document.getElementById('dateTime').value;
+
+            const newRecord = { studentNo, fullName, section, dateTime };
+
+            // 3. Save to localStorage
+            const existingLogs = JSON.parse(localStorage.getItem('campus_engagement_logs')) || [];
+            existingLogs.push(newRecord);
+            localStorage.setItem('campus_engagement_logs', JSON.stringify(existingLogs));
+
+            // 4. Update UI and reset form
+            alert("✅ Attendance successfully recorded!");
+            document.getElementById('attendanceForm').reset();
+            setFormDefaults();
+            generateCaptcha();
+            displayLogs();
+        });
+
+        // Handle Clear Button Click
+        document.getElementById('clearLogsBtn').addEventListener('click', function() {
+            if(confirm("Are you sure you want to delete all stored attendance records?")) {
+                localStorage.removeItem('campus_engagement_logs');
+                displayLogs();
+            }
+        });
+
+        // Initialize App
+        window.onload = function() {
+            setFormDefaults();
+            generateCaptcha();
+            displayLogs();
+        };
+    </script>
+</body>
+</html>
